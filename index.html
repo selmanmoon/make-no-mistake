@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -485,7 +485,7 @@ figcaption .fno{font:500 12.5px/1 var(--f-mono);color:var(--ink);margin-right:8p
         </svg>
         <p class="cover-name">Selman Ay</p>
         <div class="cover-actions">
-          <a class="lang" href="en/" hreflang="en" lang="en">English</a>
+          <a class="lang" href="en/" hreflang="en" lang="en">EN</a>
           <button class="theme-icon" id="themeBtn" type="button" aria-label="Tema değiştir"></button>
         </div>
       </div>
@@ -1016,7 +1016,7 @@ figcaption .fno{font:500 12.5px/1 var(--f-mono);color:var(--ink);margin-right:8p
     try { localStorage.setItem('theme', t); } catch (_) {}
   }
   const saved = (() => { try { return localStorage.getItem('theme'); } catch (_) { return null; } })();
-  applyTheme(saved === 'dark' ? 'dark' : 'light');
+  applyTheme(saved === 'light' ? 'light' : 'dark');
   themeBtn.addEventListener('click', () => {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     applyTheme(isDark ? 'light' : 'dark');
