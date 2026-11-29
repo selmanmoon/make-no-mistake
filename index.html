@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make no mistake. — Selman Ay</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="P vs NP, Gezgin Satıcı Problemi, Anthropic'in Python'dan Rust'a geçişi, DeepMind AlphaProof Code, klasik AWS mimarisi ile LLM sistemlerinin farkı ve Outer Loops.">
+<meta name="author" content="Selman Ay">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --paper:#FCFBFB; --paper-2:#F5F3F3; --surface:#FFFFFF;
+  --ink:#141214; --ink-2:#3B373A; --muted:#736D71;
+  --line:#EAE6E7; --line-2:#D6D0D2;
+  --red:#FF0033; --red-ink:#D0002A; --red-wash:#FFEDF0;
+  --ok:#0E7A4A; --warn:#9A5B00;
+  --th-bg:#141214; --th-fg:#FFFFFF;
+  --code-bg:#F4F2F2; --code-ink:#2A272A;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0F0E0F; --paper-2:#171517; --surface:#1B191B;
+    --ink:#F5F2F3; --ink-2:#CEC8CB; --muted:#958E92;
+    --line:#2A2729; --line-2:#3E393C;
+    --red:#FF3355; --red-ink:#FF5A74; --red-wash:#3A1119;
+    --ok:#3FD08E; --warn:#F2B14E;
+    --th-bg:#2C282B; --th-fg:#F5F2F3;
+    --code-bg:#1A181A; --code-ink:#E6E1E4;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0F0E0F; --paper-2:#171517; --surface:#1B191B;
+  --ink:#F5F2F3; --ink-2:#CEC8CB; --muted:#958E92;
+  --line:#2A2729; --line-2:#3E393C;
+  --red:#FF3355; --red-ink:#FF5A74; --red-wash:#3A1119;
+  --ok:#3FD08E; --warn:#F2B14E;
+  --th-bg:#2C282B; --th-fg:#F5F2F3;
+  --code-bg:#1A181A; --code-ink:#E6E1E4;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink-2);font:400 17px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--red);color:#fff}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:3px;transition:color .15s,text-decoration-color .15s}
+a:hover{color:var(--red-ink);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:3px}
+strong,b{color:var(--ink);font-weight:600}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--code-bg);color:var(--code-ink);padding:.1em .38em;border-radius:5px}
+i,em{font-style:italic}
+
+/* progress */
+.progress{position:fixed;inset:0 0 auto 0;padding-top:env(safe-area-inset-top,0px);z-index:40;pointer-events:none}
+.progress>span{display:block;height:3px;background:var(--red);transform:scaleX(0);transform-origin:0 50%}
+
+/* cover */
+.cover{min-height:100vh;min-height:100svh;display:flex;padding-block:clamp(28px,5vw,64px);padding-inline:clamp(20px,6vw,96px);border-bottom:1px solid var(--line)}
+.cover-in{flex:1;display:grid;grid-template-rows:1fr;width:100%;max-width:1340px;margin-inline:auto}
+.yt{display:block;width:clamp(72px,7.5vw,104px);height:auto}
+.cover-title{align-self:end;padding-block:56px 8px}
+.cover h1{margin:0;font-family:var(--f-display);color:var(--ink);font-weight:800}
+.cover .fde{display:block;font-size:clamp(118px,24vw,340px);line-height:.8;font-stretch:125%;letter-spacing:-.055em;margin-left:-.045em}
+.cover .q{display:block;margin-top:.42em;font-size:clamp(30px,4.8vw,68px);line-height:1.04;font-weight:600;font-stretch:100%;letter-spacing:-.028em}
+.cover .q span{color:var(--red)}
+.cover-top{display:flex;align-items:center;gap:clamp(14px,1.6vw,22px);margin-bottom:clamp(28px,3.6vw,48px)}
+.lang{margin-left:auto;font:500 13px/1 var(--f-mono);letter-spacing:.04em;color:var(--muted);text-decoration:none;border:1px solid var(--line-2);border-radius:999px;padding:8px 12px}
+.cover-name{margin:0;font:600 clamp(20px,2.1vw,30px)/1 var(--f-body);color:var(--ink);letter-spacing:-.005em}
+
+/* toc */
+.toc{padding-block:clamp(64px,8vw,120px);padding-inline:clamp(20px,6vw,96px);border-bottom:1px solid var(--line)}
+.toc-in{max-width:1340px;margin-inline:auto}
+.toc h2{margin:0 0 clamp(36px,5vw,64px);font:800 clamp(42px,6vw,84px)/.95 var(--f-display);font-stretch:112%;letter-spacing:-.04em;color:var(--ink)}
+.toc-list{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.toc-item{display:grid;grid-template-columns:clamp(44px,7vw,96px) minmax(0,1fr);column-gap:clamp(12px,2vw,24px);padding-block:clamp(22px,3vw,34px);border-bottom:1px solid var(--line-2)}
+.toc-no{font:500 14px/1 var(--f-mono);color:var(--red-ink);padding-top:.9em;letter-spacing:.04em}
+.toc-main{font:700 clamp(26px,3.4vw,44px)/1.08 var(--f-display);font-stretch:106%;letter-spacing:-.025em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:baseline;gap:.35em}
+.toc-main::after{content:"";width:.5em;height:.5em;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-.12em) rotate(45deg) scale(.6);opacity:0;transition:opacity .15s,transform .15s}
+.toc-main:hover{color:var(--red-ink)}
+.toc-main:hover::after{opacity:1;transform:translateY(0) rotate(45deg) scale(.6)}
+.toc-subs{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 28px}
+.toc-subs a{display:flex;gap:10px;font:400 14.5px/1.45 var(--f-body);color:var(--ink-2);text-decoration:none;padding-block:3px}
+.toc-subs a span{font:500 12.5px/1.6 var(--f-mono);color:var(--muted);min-width:30px}
+.toc-subs a:hover{color:var(--red-ink)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);max-width:1340px;margin-inline:auto;padding-inline:clamp(16px,5vw,96px)}
+.rail{display:none}
+main{min-width:0;max-width:1100px}
+@media (min-width:1180px){
+  .layout{grid-template-columns:184px minmax(0,1fr);column-gap:clamp(32px,3.5vw,56px)}
+  .rail{display:block;position:sticky;top:calc(env(safe-area-inset-top,0px) + 28px);align-self:start;max-height:calc(100vh - 56px);overflow:auto;padding-block:clamp(88px,11vw,150px) 24px;scrollbar-width:none}
+}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail-top{display:block;font:500 11.5px/1 var(--f-mono);letter-spacing:.08em;color:var(--muted);text-decoration:none;margin-bottom:22px}
+.rail-sec{margin-bottom:8px}
+.rail a.rl{display:flex;gap:10px;color:var(--muted);text-decoration:none;font:500 13.5px/1.35 var(--f-body);padding-block:4px}
+.rail a.rl .rn{font:500 11.5px/1.6 var(--f-mono);min-width:24px}
+.rail a.rl:hover{color:var(--ink)}
+.rail a.rl.is-on{color:var(--ink)}
+.rail a.rl.is-on .rn{color:var(--red-ink)}
+.rail .sub{display:none;margin:4px 0 10px 11px;padding-left:22px;border-left:1px solid var(--line-2)}
+.rail-sec.is-open .sub{display:block}
+.rail .sub a.rl{font-size:12.5px;font-weight:400;padding-block:3px}
+.rail .sub a.rl.is-on{color:var(--ink);font-weight:500}
+
+/* sections */
+.sec{padding-block:clamp(80px,9vw,128px) 16px}
+.sec+.sec{border-top:1px solid var(--line)}
+.sec-head{margin-bottom:clamp(32px,4vw,56px)}
+.sec-no{display:block;font:500 13px/1 var(--f-mono);color:var(--red-ink);letter-spacing:.06em;margin-bottom:18px}
+.sec h2{margin:0;font:800 clamp(40px,6.2vw,82px)/.96 var(--f-display);font-stretch:112%;letter-spacing:-.04em;color:var(--ink);text-wrap:balance;max-width:16ch}
+.sec h2.h2-long{font-size:clamp(34px,4.8vw,62px);line-height:1.02;max-width:24ch}
+.sec-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+h3{margin:clamp(64px,8vw,96px) 0 20px;font:700 clamp(24px,2.7vw,32px)/1.15 var(--f-display);font-stretch:104%;letter-spacing:-.022em;color:var(--ink);text-wrap:balance;scroll-margin-top:28px}
+h3 .h-no{display:block;font:500 12.5px/1 var(--f-mono);color:var(--muted);letter-spacing:.04em;margin-bottom:12px}
+.sec-head+h3{margin-top:0}
+h4{margin:0;font:700 19px/1.3 var(--f-display);font-stretch:102%;letter-spacing:-.01em;color:var(--ink)}
+p{margin:0 0 18px;max-width:68ch}
+.lead{font-size:clamp(20px,2.1vw,25px);line-height:1.5;color:var(--ink);max-width:36em;letter-spacing:-.006em;margin-bottom:26px}
+.note{font:400 14px/1.6 var(--f-mono);color:var(--muted);max-width:70ch}
+ul.list,ol.list{margin:0 0 22px;padding:0;list-style:none;max-width:70ch;display:grid;gap:12px}
+ul.list>li{position:relative;padding-left:22px}
+ul.list>li::before{content:"";position:absolute;left:2px;top:.68em;width:7px;height:7px;background:var(--ink);border-radius:1px}
+ol.list{counter-reset:n}
+ol.list>li{position:relative;padding-left:40px;counter-increment:n}
+ol.list>li::before{content:counter(n);position:absolute;left:0;top:.18em;width:26px;height:26px;border:1px solid var(--line-2);border-radius:50%;font:500 12px/24px var(--f-mono);text-align:center;color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 var(--f-mono);color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.chip-red{color:var(--red-ink);border-color:currentColor}
+
+/* traits */
+.traits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 44px;margin:40px 0 8px}
+.trait{border-top:1.5px solid var(--ink);padding-top:16px}
+.trait h4{font-size:20px;margin-bottom:8px}
+.trait p{font-size:15.5px;line-height:1.62;margin:0}
+@media (max-width:720px){.traits{grid-template-columns:1fr;gap:28px}}
+
+/* roles */
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0 30px}
+.role{border:1px solid var(--line-2);border-radius:14px;background:var(--surface);padding:20px 20px 18px;display:flex;flex-direction:column;gap:6px}
+.role-hot{border:1.5px solid var(--ink)}
+.role-name{font:800 30px/1 var(--f-display);font-stretch:112%;letter-spacing:-.03em;color:var(--ink);display:flex;align-items:center;gap:10px}
+.role-hot .role-name::after{content:"FDE";font:600 11px/1 var(--f-mono);letter-spacing:.04em;color:#fff;background:var(--red);border-radius:5px;padding:5px 6px}
+.role-title{font:500 12.5px/1.4 var(--f-mono);color:var(--muted);margin-bottom:6px}
+.role p{font-size:15px;line-height:1.6;margin:0}
+@media (max-width:820px){.roles{grid-template-columns:1fr}}
+
+/* timeline */
+.tl{list-style:none;margin:30px 0 20px;padding:0 0 0 2px;position:relative}
+.tl::before{content:"";position:absolute;left:7px;top:10px;bottom:14px;width:1.5px;background:var(--ink)}
+.tl li{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);gap:2px 18px;padding:0 0 20px 34px}
+.tl li::before{content:"";position:absolute;left:0;top:.42em;width:15px;height:15px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink);box-sizing:border-box}
+.tl li.hot::before{background:var(--red);border-color:var(--red)}
+.tl .when{font:500 12.5px/1.75 var(--f-mono);color:var(--muted)}
+.tl .what{font-size:16px;line-height:1.6;color:var(--ink-2);max-width:62ch}
+.tl .what b{font:700 16.5px/1 var(--f-display);font-stretch:104%;color:var(--ink);margin-right:8px}
+.tl .what a{font:500 12px/1 var(--f-mono);margin-left:8px;white-space:nowrap;color:var(--muted)}
+.tl .what a:hover{color:var(--red-ink)}
+@media (max-width:560px){.tl li{grid-template-columns:1fr}}
+
+/* figures */
+.fig{margin:44px 0 52px}
+.frame{border:1px solid var(--line-2);border-radius:14px;background:var(--surface);padding:clamp(14px,2.4vw,28px);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.frame svg{display:block;width:100%;height:auto}
+.frame .w-760{min-width:760px}
+.frame .w-900{min-width:900px}
+@media (min-width:1180px){.fig-wide{margin-right:-40px}.fig-wide .frame{padding:18px}}
+@media (min-width:1400px){.fig-wide{margin-right:-72px}}
+figcaption{margin-top:14px;font:400 14px/1.6 var(--f-body);color:var(--muted);max-width:86ch}
+figcaption .fno{font:500 12.5px/1 var(--f-mono);color:var(--ink);margin-right:8px;letter-spacing:.02em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;font:400 13px/1.3 var(--f-body);color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.legend i.l-ink{background:var(--ink)}
+.legend i.l-red{background:var(--red)}
+.legend i.l-grey{background:var(--line-2)}
+.legend i.l-parent{background:var(--ink);opacity:.22}
+.legend i.l-dia{width:10px;height:10px;background:var(--ink);transform:rotate(45deg);border-radius:1px}
+.legend i.l-dot{width:12px;height:12px;border-radius:50%;background:var(--red)}
+
+/* svg */
+.svg{color:var(--ink-2)}
+.svg text{font-family:var(--f-body);font-size:12px;fill:var(--ink)}
+.svg .mono{font-family:var(--f-mono)}
+.svg .t-10{font-size:10.5px}
+.svg .t-11{font-size:11px}
+.svg .t-12{font-size:12px}
+.svg .t-13{font-size:13px}
+.svg .t-14{font-size:14px}
+.svg .t-115{font-size:11.5px}
+.svg .t-b{font-weight:600}
+.svg .t-muted{fill:var(--muted)}
+.svg .t-ink2{fill:var(--ink-2)}
+.svg .t-red{fill:var(--red-ink)}
+.svg .t-white{fill:#fff}
+.svg .t-paper{fill:var(--paper)}
+.svg .ls{letter-spacing:.08em}
+.svg .ln{stroke:currentColor;stroke-width:1.25;fill:none}
+.svg .ln-main{stroke:var(--ink);stroke-width:2}
+.svg .ln-dash{stroke-dasharray:4 3}
+.svg .grid{stroke:var(--line);stroke-width:1}
+.svg .box{fill:var(--surface);stroke:var(--line-2);stroke-width:1}
+.svg .box-ext{stroke-dasharray:5 4}
+.svg .box-soft{fill:var(--paper-2);stroke:var(--line-2);stroke-width:1}
+.svg .box-strong{fill:var(--surface);stroke:var(--ink);stroke-width:1.25}
+.svg .box-human{fill:var(--surface);stroke:var(--red);stroke-width:1.6}
+.svg .seg{fill:var(--line)}
+.svg .seg-2{fill:var(--line-2)}
+.svg .seg-red{fill:var(--red)}
+.svg .seg-ink{fill:var(--ink)}
+.svg .ghost{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.svg .bar{fill:var(--ink)}
+.svg .bar-red{fill:var(--red)}
+.svg .bar-wait{fill:var(--line-2)}
+.svg .bar-parent{fill:var(--ink);fill-opacity:.22}
+.svg .zebra{fill:var(--paper-2)}
+.svg .dia{fill:var(--ink)}
+.svg .dot{fill:var(--red)}
+.svg a:hover .dot{fill:var(--ink)}
+.svg a:focus-visible{outline:none}
+.svg a:focus-visible .dot{stroke:var(--ink);stroke-width:2}
+
+/* process strip */
+.flow{list-style:none;margin:28px 0 30px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.flow li{display:flex;align-items:center;gap:8px;font:500 14px/1 var(--f-body);color:var(--ink-2)}
+.flow li span{border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.flow li:not(:last-child)::after{content:"→";font:400 15px/1 var(--f-body);color:var(--muted)}
+.flow li.hot span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.flow li.hot span b{color:var(--paper)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;margin:28px 0 36px}
+.tile{background:var(--surface);padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px}
+.tile-val{font:700 clamp(34px,3.6vw,46px)/1 var(--f-display);font-stretch:108%;letter-spacing:-.03em;color:var(--ink)}
+.tile-val small{font-size:.46em;font-weight:600;letter-spacing:0;margin-left:4px;color:var(--ink-2)}
+.tile-label{font-size:14px;line-height:1.45;color:var(--ink-2)}
+.tile-before{font:500 12.5px/1 var(--f-mono);color:var(--muted)}
+.tile-before s{text-decoration-thickness:1px}
+.tile-meta{font:500 12.5px/1.4 var(--f-mono);color:var(--ok);margin-top:auto}
+.tile-src{margin-top:auto;font:500 12px/1.4 var(--f-mono);color:var(--muted);text-decoration:none}
+.tile-src:hover{color:var(--red-ink);text-decoration:underline}
+.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.tiles,.tiles.t3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.tiles,.tiles.t3{grid-template-columns:1fr}}
+
+/* icons */
+.ic{display:block;width:22px;height:22px;flex:none}
+
+/* journey */
+.journey{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;position:relative}
+.journey::before{content:"";position:absolute;left:26px;right:calc((100% - 110px) / 6 - 26px);top:26px;height:1.5px;background:var(--line-2)}
+.journey li{position:relative;display:flex;flex-direction:column;gap:6px}
+.j-ic{width:52px;height:52px;border-radius:50%;background:var(--surface);border:1.5px solid var(--ink);display:grid;place-items:center;color:var(--ink);position:relative;z-index:1;flex:none}
+.j-ic .ic{width:24px;height:24px}
+.j-hot .j-ic{background:var(--red);border-color:var(--red);color:#fff}
+.j-when{font:500 12px/1 var(--f-mono);color:var(--muted);margin-top:12px}
+.journey h4{font-size:18px;line-height:1.25}
+.journey p{font-size:14.5px;line-height:1.55;margin:0;color:var(--ink-2)}
+.j-loop{display:flex;align-items:center;gap:16px;margin-top:30px;padding:16px 20px;border:1.5px dashed var(--line-2);border-radius:14px;background:var(--surface)}
+.j-loop p{margin:0;font-size:15.5px;line-height:1.55}
+.j-ic.sm{width:44px;height:44px}
+.j-ic.sm .ic{width:20px;height:20px}
+@media (max-width:980px){.journey{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}.journey::before{display:none}}
+@media (max-width:600px){
+  .journey{grid-template-columns:1fr;row-gap:22px}
+  .journey::before{display:block;left:25px;right:auto;top:10px;bottom:10px;width:1.5px;height:auto}
+  .journey li{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:16px;row-gap:4px}
+  .journey li .j-ic{grid-row:1 / span 3}
+  .j-when{margin-top:4px}
+}
+
+/* architecture */
+.arch{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.15fr) 40px minmax(0,1fr);row-gap:18px;padding:clamp(16px,2.4vw,28px);border:1px solid var(--line-2);border-radius:16px;background:var(--surface)}
+.arch-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.arch-lbl{font:500 11.5px/1 var(--f-mono);letter-spacing:.08em;color:var(--muted);margin:2px 0 4px}
+.node{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);position:relative}
+.node-ic{flex:none;width:42px;height:42px;border-radius:11px;background:var(--paper-2);display:grid;place-items:center;color:var(--ink)}
+.node b{display:block;font:600 15.5px/1.3 var(--f-body);color:var(--ink)}
+.node small{display:block;font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:3px}
+.arch-core{background:var(--paper-2);border-radius:14px;padding:14px 14px 12px;margin:-14px 0}
+.arch-core .node-ic{background:var(--ink);color:var(--paper)}
+.arch-core .node+.node::before{content:"";position:absolute;left:34px;top:-13px;width:1.5px;height:12px;background:var(--ink)}
+.node-red{border:1.5px solid var(--red)}
+.node-red .node-ic{background:var(--red);color:#fff}
+.arch-arrow{display:grid;place-items:center;color:var(--muted)}
+.arch-note{display:flex;gap:8px;align-items:center;font:500 12.5px/1.4 var(--f-mono);color:var(--muted);padding:2px 2px 0}
+.arch-note .ic{width:16px;height:16px}
+.arch-band{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-top:18px;margin-top:6px;border-top:1px solid var(--line)}
+.arch-band span{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--paper-2);font-size:13.5px;line-height:1.35;color:var(--ink)}
+.arch-band .ic{width:18px;height:18px;color:var(--ink)}
+@media (max-width:900px){
+  .arch{grid-template-columns:minmax(0,1fr)}
+  .arch-core{margin:0}
+  .arch-arrow{height:28px}
+  .arch-arrow .ic{transform:rotate(90deg)}
+  .arch-band{grid-template-columns:1fr 1fr}
+}
+@media (max-width:480px){.arch-band{grid-template-columns:1fr}}
+
+/* issues */
+.issues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 20px}
+.issue{border:1px solid var(--line-2);border-radius:14px;background:var(--surface);padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.issue-ic{width:40px;height:40px;border-radius:11px;background:var(--paper-2);color:var(--ink);display:grid;place-items:center}
+.issue h4{font-size:17px;line-height:1.3}
+.issue dl{margin:0;display:grid;gap:10px}
+.issue dt{font:500 11px/1 var(--f-mono);color:var(--muted);letter-spacing:.06em}
+.issue dd{margin:5px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+@media (max-width:980px){.issues{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.issues{grid-template-columns:1fr}}
+
+/* quest path */
+.quest{border:1px solid var(--line-2);border-radius:18px;background:var(--surface);padding:clamp(18px,2.8vw,34px)}
+.q-start h4{display:flex;align-items:center;gap:8px;font-size:19px;margin-bottom:14px}
+.q-start h4 .ic{width:20px;height:20px;color:var(--red)}
+.q-personas{display:flex;flex-wrap:wrap;gap:8px}
+.q-persona{display:inline-flex;align-items:center;gap:10px;font:500 14px/1.25 var(--f-body);text-align:left;padding:8px 8px 8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.q-persona span{font:600 11px/1 var(--f-mono);padding:5px 7px;border-radius:999px;background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
+.q-persona:hover{border-color:var(--ink)}
+.q-persona[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.q-persona[aria-pressed="true"] span{background:var(--red);color:#fff}
+.q-xp{display:flex;align-items:center;gap:14px;margin:18px 0 8px;flex-wrap:wrap}
+.q-xp-lbl{font:500 13px/1 var(--f-mono);color:var(--ink-2);white-space:nowrap}
+.q-xp-lbl b{font-weight:700;color:var(--ink)}
+.q-xp-bar{flex:1;min-width:140px;height:10px;border-radius:5px;background:var(--paper-2);overflow:hidden}
+.q-xp-bar span{display:block;height:100%;width:0;background:var(--red);border-radius:5px;transition:width .35s ease}
+.q-xp-hint{font:400 12px/1 var(--f-mono);color:var(--muted)}
+.levels{position:relative;margin-top:22px}
+.lv-path{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lv-path .base{fill:none;stroke:var(--line-2);stroke-width:5;stroke-linecap:round;stroke-dasharray:.5 14}
+.lv-path .done{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round}
+.lv-list{list-style:none;margin:0;padding:0;display:grid;gap:34px;position:relative}
+.level{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);align-items:center}
+@media (min-width:821px){.level+.level{margin-top:-120px}}
+.lv-node{grid-row:1;grid-column:2;justify-self:center;position:relative;z-index:1;width:86px;height:86px;border-radius:50%;background:var(--surface);border:4px solid var(--ink);display:grid;place-items:center;box-shadow:0 0 0 8px var(--surface);transition:background .2s}
+.lv-num{display:grid;place-items:center;font:800 36px/1 var(--f-display);font-stretch:112%;color:var(--ink)}
+.lv-num .ic{width:34px;height:34px}
+.level:nth-child(odd) .lv-node{transform:translateX(-26px)}
+.level:nth-child(even) .lv-node{transform:translateX(26px)}
+.level:nth-child(odd) .lv-card{grid-column:1;grid-row:1}
+.level:nth-child(even) .lv-card{grid-column:3;grid-row:1}
+.level.is-done .lv-node{background:var(--ink)}
+.level.is-done .lv-num{color:var(--paper)}
+.lv-final .lv-node{background:var(--red);border-color:var(--red)}
+.lv-final .lv-num{color:#fff}
+.lv-here{display:none;position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);white-space:nowrap;align-items:center;gap:5px;font:600 10.5px/1 var(--f-mono);letter-spacing:.05em;color:#fff;background:var(--red);padding:6px 8px;border-radius:6px}
+.lv-here .ic{width:12px;height:12px}
+.lv-here::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--red)}
+.level.is-start .lv-here{display:inline-flex}
+.level.is-start .lv-card{border-color:var(--red);box-shadow:0 0 0 3px var(--red-wash)}
+.lv-card{position:relative;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);padding:18px 18px 16px;display:grid;gap:14px;transition:border-color .2s,box-shadow .2s}
+.lv-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.lv-ic{width:42px;height:42px;border-radius:11px;background:var(--paper-2);display:grid;place-items:center;color:var(--ink)}
+.lv-tag{display:block;font:600 11.5px/1 var(--f-mono);letter-spacing:.06em;color:var(--red-ink);margin-bottom:5px}
+.lv-tag em{font-style:normal;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:8px}
+.lv-res ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.lv-res a{font-size:13.5px;line-height:1.4;color:var(--ink);text-decoration-color:var(--line-2)}
+.lv-res a:hover{color:var(--red-ink);text-decoration-color:currentColor}
+.q-sum{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.q-sum span{font:500 13px/1.3 var(--f-body);color:var(--ink-2);padding:8px 12px;border-radius:10px;background:var(--paper-2)}
+.q-sum b{font:700 15px/1 var(--f-display);font-stretch:106%;color:var(--ink);margin-right:4px}
+.lv-head h4{font-size:20px;line-height:1.15}
+.lv-count{font:600 12px/1 var(--f-mono);color:var(--muted);padding:6px 8px;border-radius:999px;background:var(--paper-2)}
+.level.is-done .lv-count{background:var(--ink);color:var(--paper)}
+.lv-tasks{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.lv-tasks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
+.lv-tasks input{appearance:none;-webkit-appearance:none;margin:1px 0 0;width:20px;height:20px;border:1.6px solid var(--line-2);border-radius:6px;background:var(--surface);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.lv-tasks input::after{content:"";width:9px;height:5px;border-left:2px solid var(--paper);border-bottom:2px solid var(--paper);transform:translate(0,-1px) rotate(-45deg);opacity:0}
+.lv-tasks input:hover{border-color:var(--ink)}
+.lv-tasks input:checked{background:var(--ink);border-color:var(--ink)}
+.lv-tasks input:checked::after{opacity:1}
+.lv-tasks label{font-size:14.5px;line-height:1.5;color:var(--ink-2);cursor:pointer}
+.lv-tasks input:checked+label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-2)}
+.lv-lbl{display:flex;align-items:center;gap:6px;font:600 11px/1 var(--f-mono);letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.lv-lbl .ic{width:14px;height:14px}
+.lv-boss{border-radius:12px;background:var(--th-bg);padding:12px 14px}
+.lv-boss .lv-lbl{color:var(--th-fg);opacity:.72}
+.lv-boss p{margin:0;font-size:14.5px;line-height:1.5;color:var(--th-fg)}
+.lv-boss a{color:var(--th-fg);text-decoration-color:currentColor;font-weight:600}
+.lv-boss-final{background:var(--red)}
+.lv-boss-final .lv-lbl,.lv-boss-final p,.lv-boss-final a{color:#fff}
+.lv-skills ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.sk{display:inline-flex;align-items:center;gap:7px;font-size:13px;line-height:1.2;padding:5px 5px 5px 9px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink)}
+.sk b{font:600 10.5px/1 var(--f-mono);padding:3px 5px;border-radius:5px;background:var(--ink);color:var(--paper)}
+.sk-soft b{background:var(--red);color:#fff}
+@media (max-width:820px){
+  .level{grid-template-columns:60px minmax(0,1fr);column-gap:14px;align-items:start}
+  .lv-node,.level:nth-child(odd) .lv-node,.level:nth-child(even) .lv-node{grid-column:1;transform:none;width:56px;height:56px;border-width:3px;box-shadow:0 0 0 6px var(--surface)}
+  .lv-num{font-size:24px}
+  .lv-num .ic{width:24px;height:24px}
+  .level:nth-child(odd) .lv-card,.level:nth-child(even) .lv-card{grid-column:2;grid-row:1}
+  .lv-card{padding:16px 14px 14px}
+  .lv-ic{display:none}
+  .lv-head{grid-template-columns:minmax(0,1fr) auto}
+  .lv-head h4{font-size:19px}
+  .level.is-start .lv-here{display:none}
+  .level.is-start .lv-card::before{content:"SEN BURADASIN";position:absolute;top:-11px;right:14px;font:600 10.5px/1 var(--f-mono);letter-spacing:.05em;color:#fff;background:var(--red);padding:6px 8px;border-radius:6px}
+}
+
+/* jobs */
+.jobs-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 24px}
+.jobs{list-style:none;margin:0 0 20px;padding:0;border-top:1.5px solid var(--ink)}
+.jobs a{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) minmax(120px,220px) 22px;gap:6px 22px;align-items:baseline;padding:16px 8px 16px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink-2);transition:background .15s,padding .15s}
+.jobs a:hover{background:var(--paper-2);padding-left:10px}
+.job-co{font:700 16px/1.35 var(--f-display);font-stretch:104%;color:var(--ink)}
+.job-title{font-size:15.5px;line-height:1.45;color:var(--ink)}
+.job-title small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.job-loc{font:400 13px/1.45 var(--f-mono);color:var(--muted)}
+.job-go{justify-self:end;width:15px;height:15px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 11.5l7-7M6 4.5h5.5V10' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 11.5l7-7M6 4.5h5.5V10' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transform:translateY(2px);transition:transform .15s,background-color .15s}
+.jobs a:hover .job-go{transform:translate(2px,0);background:var(--red)}
+@media (max-width:760px){
+  .jobs a{grid-template-columns:minmax(0,1fr) 16px;gap:2px 12px}
+  .job-co,.job-title,.job-loc{grid-column:1}
+  .job-go{grid-column:2;grid-row:1}
+}
+
+/* sources */
+.src-group{margin:40px 0 8px}
+.src-group>h3{margin-top:0}
+.srcs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;border-top:1.5px solid var(--ink)}
+.srcs li{border-bottom:1px solid var(--line);padding:16px 0}
+.srcs a{font:600 16px/1.4 var(--f-body);color:var(--ink);text-decoration:none}
+.srcs a:hover{color:var(--red-ink);text-decoration:underline}
+.srcs .by{display:block;font:400 13px/1.5 var(--f-mono);color:var(--muted);margin-top:4px}
+.srcs .why{display:block;font-size:14.5px;line-height:1.55;color:var(--ink-2);margin-top:6px}
+@media (max-width:760px){.srcs{grid-template-columns:1fr}}
+
+/* footer, fab */
+.foot{max-width:1340px;margin:clamp(72px,9vw,120px) auto 0;padding:28px clamp(16px,5vw,96px) calc(40px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);font:500 13px/1.4 var(--f-mono);color:var(--muted)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:none;align-items:center;gap:8px;background:var(--ink);color:var(--paper);text-decoration:none;font:600 13px/1 var(--f-body);padding:12px 16px 12px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.fab svg{width:14px;height:14px}
+.fab:hover{color:var(--paper);background:var(--red)}
+@media (max-width:1179px){#fde.past-cover .fab{display:inline-flex}}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{
+  .progress,.rail,.fab{display:none!important}
+  .layout{display:block}
+  .cover{min-height:100vh;break-after:page}
+  .toc{break-after:page}
+  .sec{break-before:page}
+  .fig,.inc,.tbl-wrap,pre,.record,.stage,.tile{break-inside:avoid}
+  a{text-decoration:none}
+}
+
+/* Interactive TSP route controls & split-screen rail support */
+.route-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.rbtn{font:500 12.5px/1 var(--f-mono);background:var(--paper-2);color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:8px 14px;cursor:pointer;transition:all .15s}
+.rbtn:hover{border-color:var(--ink);color:var(--ink)}
+.rbtn.is-on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rbtn.is-red.is-on{background:var(--red);color:#fff;border-color:var(--red)}
+.lang{background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:50%}
+.lang svg{width:15px;height:15px;display:block}
+:root[data-theme="dark"] .svg .t-white{fill:var(--paper)}
+.callout{border-left:3px solid var(--red);background:var(--red-wash);padding:18px 22px;border-radius:0 12px 12px 0;margin:24px 0 28px;max-width:70ch}
+.callout p{margin:0;color:var(--ink);font-size:16px;line-height:1.65}
+@media (min-width:760px) and (max-width:1179px){
+  .layout{grid-template-columns:168px minmax(0,1fr);column-gap:28px}
+  .rail{display:block;position:sticky;top:28px;align-self:start;max-height:calc(100vh - 56px);overflow:auto;padding-block:72px 24px;scrollbar-width:none}
+}
+
+</style>
+</head>
+<body>
+
+<div class="progress"><span id="prog"></span></div>
+
+<!-- KAPAK (FDE birebir format) -->
+<header class="cover" id="kapak">
+  <div class="cover-in">
+    <div class="cover-title">
+      <div class="cover-top">
+        <svg class="yt" viewBox="0 0 28.57 20" role="img" aria-label="YouTube">
+          <path fill="#FF0033" d="M27.97 3.12A3.58 3.58 0 0 0 25.45.6C23.22 0 14.29 0 14.29 0S5.35 0 3.12.6A3.58 3.58 0 0 0 .6 3.12C0 5.35 0 10 0 10s0 4.65.6 6.88a3.58 3.58 0 0 0 2.52 2.52C5.35 20 14.29 20 14.29 20s8.93 0 11.16-.6a3.58 3.58 0 0 0 2.52-2.52c.6-2.23.6-6.88.6-6.88s0-4.65-.6-6.88Z"/>
+          <path fill="#FFFFFF" d="M11.43 14.29 18.85 10l-7.42-4.29v8.58Z"/>
+        </svg>
+        <p class="cover-name">Selman Ay</p>
+        <button class="lang" id="themeBtn" type="button" aria-label="Tema değiştir"></button>
+      </div>
+      <h1><span class="fde" style="font-size:clamp(74px,13.5vw,196px);line-height:.88;letter-spacing:-.048em;">Make no<br>mistake<span style="color:var(--red)">.</span></span></h1>
+    </div>
+  </div>
+</header>
+
+<!-- İÇİNDEKİLER -->
+<section class="toc" id="icindekiler" aria-labelledby="h-toc">
+  <div class="toc-in">
+    <h2 id="h-toc">İçindekiler</h2>
+    <ol class="toc-list">
+      <li class="toc-item">
+        <span class="toc-no">01</span>
+        <div>
+          <a class="toc-main" href="#p-vs-np">P vs NP nedir?</a>
+          <ul class="toc-subs">
+            <li><a href="#pnp-tanim"><span>1.1</span>Tanım</a></li>
+            <li><a href="#tsp-tr"><span>1.2</span>Gezgin Satıcı Problemi (4 → 20 Şehir)</a></li>
+            <li><a href="#np-fark"><span>1.3</span>Bizim için ne demek?</a></li>
+          </ul>
+        </div>
+      </li>
+      <li class="toc-item">
+        <span class="toc-no">02</span>
+        <div>
+          <a class="toc-main" href="#rust-gocu">Python → Rust</a>
+          <ul class="toc-subs">
+            <li><a href="#rust-ozet"><span>2.1</span>Anthropic Messages API geçişi</a></li>
+            <li><a href="#shadow-oracle"><span>2.2</span>Shadow Oracle ve Reward Hacking</a></li>
+          </ul>
+        </div>
+      </li>
+      <li class="toc-item">
+        <span class="toc-no">03</span>
+        <div>
+          <a class="toc-main" href="#formal-ver">AlphaProof Code</a>
+          <ul class="toc-subs">
+            <li><a href="#signal-lean"><span>3.1</span>Signal protokolünün matematiksel doğrulaması</a></li>
+          </ul>
+        </div>
+      </li>
+      <li class="toc-item">
+        <span class="toc-no">04</span>
+        <div>
+          <a class="toc-main" href="#aws-vs-llm">Deterministik vs AI</a>
+          <ul class="toc-subs">
+            <li><a href="#mimari-fark"><span>4.1</span>Deterministik Cloud ve Olasılıksal Ajanlar</a></li>
+          </ul>
+        </div>
+      </li>
+      <li class="toc-item">
+        <span class="toc-no">05</span>
+        <div>
+          <a class="toc-main" href="#outer-loops">Outer Loops</a>
+          <ul class="toc-subs">
+            <li><a href="#dis-dongu"><span>5.1</span>Mühendisin değişen rolü</a></li>
+          </ul>
+        </div>
+      </li>
+      <li class="toc-item">
+        <span class="toc-no">06</span>
+        <div>
+          <a class="toc-main" href="#kaynaklar">Kaynaklar</a>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- GÖVDE + SOL RAIL -->
+<div class="layout">
+  <aside class="rail" aria-label="Bölümler">
+    <a class="rail-top" href="#kapak">↑ KAPAK</a>
+    <ol id="railNav">
+      <li class="rail-sec is-open">
+        <a class="rl is-on" href="#p-vs-np"><span class="rn">01</span>P vs NP nedir?</a>
+        <ol class="sub">
+          <li><a class="rl" href="#pnp-tanim"><span class="rn">1.1</span>Tanım</a></li>
+          <li><a class="rl" href="#tsp-tr"><span class="rn">1.2</span>Gezgin Satıcı</a></li>
+          <li><a class="rl" href="#np-fark"><span class="rn">1.3</span>Bizim için ne demek?</a></li>
+        </ol>
+      </li>
+      <li class="rail-sec">
+        <a class="rl" href="#rust-gocu"><span class="rn">02</span>Python → Rust</a>
+        <ol class="sub">
+          <li><a class="rl" href="#rust-ozet"><span class="rn">2.1</span>API geçişi</a></li>
+          <li><a class="rl" href="#shadow-oracle"><span class="rn">2.2</span>Shadow Oracle</a></li>
+        </ol>
+      </li>
+      <li class="rail-sec">
+        <a class="rl" href="#formal-ver"><span class="rn">03</span>AlphaProof Code</a>
+      </li>
+      <li class="rail-sec">
+        <a class="rl" href="#aws-vs-llm"><span class="rn">04</span>Deterministik vs AI</a>
+      </li>
+      <li class="rail-sec">
+        <a class="rl" href="#outer-loops"><span class="rn">05</span>Outer Loops</a>
+      </li>
+      <li class="rail-sec">
+        <a class="rl" href="#kaynaklar"><span class="rn">06</span>Kaynaklar</a>
+      </li>
+    </ol>
+  </aside>
+
+  <main>
+
+    <!-- 01 -->
+    <section class="sec" id="p-vs-np" aria-labelledby="h-01">
+      <header class="sec-head"><span class="sec-no">01</span><h2 id="h-01">P vs NP nedir?</h2></header>
+
+      <h3 id="pnp-tanim"><span class="h-no">1.1</span>Tanım</h3>
+      <p class="lead">Son dönemde yapay zeka destekli matematik ispatlarının (özellikle Riemann Hipotezi'nin) gündeme gelmesiyle P vs NP tartışması yeniden öne çıktı. Temel soru şu: <strong>Doğruluğu hızlıca kontrol edilebilen her problem, aynı hızda çözülebilir mi?</strong></p>
+      <p class="note">Okuma kaynağı: <a href="https://news.mit.edu/2009/explainer-pnp" target="_blank">MIT News — Explained: P vs. NP ↗</a> · <a href="https://www.claymath.org/millennium/p-vs-np/" target="_blank">Clay Mathematics Institute ($1M) ↗</a></p>
+
+      <h3 id="tsp-tr"><span class="h-no">1.2</span>Gezgin Satıcı Problemi (TSP)</h3>
+      <p>
+        Bu ayrımı günlük dille en net gösteren örnek Gezgin Satıcı Problemi'dir. Arkadaşın sana 20 şehirlik bir rota çizip "Bu yol 500 kilometreden kısa" derse, mesafeleri birkaç saniyede toplayıp doğru söyleyip söylemediğini anlarsın. Ama en kısa yolu sıfırdan senin bulman gerekiyorsa ihtimaller <code>(n − 1)! ÷ 2</code> formülüyle kontrolden çıkar.
+      </p>
+
+      <figure class="fig fig-wide">
+        <div class="frame">
+          <div class="route-controls">
+            <button class="rbtn is-red is-on" id="btn4" onclick="setCityMode(4)">4 Şehir (3 rota)</button>
+            <button class="rbtn" id="btn5" onclick="setCityMode(5)">5 Şehir (12 rota)</button>
+            <button class="rbtn" id="btn20" onclick="setCityMode(20)">20 Şehir (60 Katrilyon rota)</button>
+            <span class="note" style="margin-left:auto;" id="tspStatus">4 şehir · 6 bağlantı · 3 benzersiz rota</span>
+          </div>
+
+          <svg class="svg w-760" viewBox="0 0 920 390" role="img" aria-label="Türkiye haritasında 4, 5 ve 20 şehirli Gezgin Satıcı Problemi">
+            <rect x="0" y="0" width="540" height="370" rx="10" fill="var(--paper-2)" stroke="var(--line)"/>
+            <text x="20" y="28" class="mono t-115 t-muted t-b" id="mapHeader">TÜRKİYE HARİTASI · 4 ŞEHİR</text>
+
+            <path d="M44,122 L76,106 L112,114 L128,128 L168,118 L244,100 L336,102 L426,112 L486,108 L510,136 L500,186 L516,226 L484,264 L416,270 L358,280 L314,306 L264,308 L212,298 L160,302 L106,276 L68,232 L58,180 L76,154 L48,140 Z"
+                  fill="var(--surface)" stroke="var(--line-2)" stroke-width="2"/>
+
+            <g id="tspEdges"></g>
+            <g id="tspTour"></g>
+            <g id="tspCities"></g>
+
+            <text x="20" y="350" class="mono t-115 t-muted" id="mapFooter">Formül: (4 − 1)! ÷ 2 = 3 benzersiz rota</text>
+
+            <rect x="560" y="0" width="360" height="370" rx="10" fill="var(--paper-2)" stroke="var(--line)"/>
+            <text x="582" y="28" class="mono t-115 t-muted t-b">İHTİMAL ARTIŞI · (n − 1)! ÷ 2</text>
+
+            <text x="582" y="80" class="t-14 t-b">4 Şehir</text>
+            <text x="898" y="80" text-anchor="end" class="mono t-13 t-b">3 rota</text>
+            <rect x="582" y="90" width="316" height="12" rx="3" fill="var(--line)"/>
+            <rect x="582" y="90" width="10" height="12" rx="3" fill="var(--ink)"/>
+
+            <text x="582" y="142" class="t-14 t-b">5 Şehir</text>
+            <text x="898" y="142" text-anchor="end" class="mono t-13 t-b">12 rota</text>
+            <rect x="582" y="152" width="316" height="12" rx="3" fill="var(--line)"/>
+            <rect x="582" y="152" width="26" height="12" rx="3" fill="var(--ink)"/>
+
+            <text x="582" y="204" class="t-14 t-b">10 Şehir</text>
+            <text x="898" y="204" text-anchor="end" class="mono t-13 t-b">181.440 rota</text>
+            <rect x="582" y="214" width="316" height="12" rx="3" fill="var(--line)"/>
+            <rect x="582" y="214" width="112" height="12" rx="3" fill="var(--ink)"/>
+
+            <text x="582" y="266" class="t-14 t-b t-red">20 Şehir</text>
+            <text x="898" y="266" text-anchor="end" class="mono t-14 t-b t-red">~60 Katrilyon</text>
+            <rect x="582" y="276" width="316" height="16" rx="3" fill="var(--red)"/>
+            <text x="582" y="314" class="mono t-115 t-muted">19! ÷ 2 = 60.822.550.204.416.000</text>
+            <text x="582" y="336" class="t-13 t-ink2">Sadece 20 şehirde bile tüm ihtimalleri</text>
+            <text x="582" y="354" class="t-13 t-ink2">tek tek denemek yıllar alır.</text>
+          </svg>
+        </div>
+        <figcaption><span class="fno">Şekil 01</span>4, 5 ve 20 şehirli haritalar arasında geçerek bağlantıların ve olası rotaların nasıl patladığını görebilirsin.</figcaption>
+      </figure>
+
+      <h3 id="np-fark"><span class="h-no">1.3</span>Bizim için ne demek?</h3>
+      <p>
+        P vs NP tartışması kulağa teorik gelebilir ama yapay zeka çağında yazılım mühendisliğinin tam ortasına oturuyor. Eskiden bir sistemi inşa etmek (çözüm üretmek) en pahalı kısımdı; bugün ise yapay zeka kodu çok hızlı ürettiği için asıl soru <strong>"doğru çalıştığını nasıl ispatlayacağız?"</strong> haline geldi.
+      </p>
+      <div class="traits">
+        <div class="trait">
+          <h4>Matematikte doğrulama net (NP-complete)</h4>
+          <p>Elinde Lean gibi kesin bir doğrulayıcı varsa iş kolaylaşır. Geçen hafta <a href="https://x.com/leanprover/status/2124159121645801562" target="_blank">17 milyon satırlık Riemann Hipotezi ispatının 24 saatte onaylanması</a> bunun en somut örneği.</p>
+        </div>
+        <div class="trait">
+          <h4>Canlı yazılımda ispat zor (NP-hard hissi)</h4>
+          <p>Gerçek sistemlerde "her senaryoda hatasız" demek çok daha zordur. Aşağıdaki iki gerçek örnekte (Python → Rust göçü ve Signal doğrulaması) mühendislerin bu duvarı nasıl aştığına bakacağız.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="sec" id="rust-gocu" aria-labelledby="h-02">
+      <header class="sec-head"><span class="sec-no">02</span><h2 id="h-02">Python → Rust</h2></header>
+
+      <h3 id="rust-ozet"><span class="h-no">2.1</span>Anthropic Messages API geçişi</h3>
+      <p>
+        Anthropic'in 2023 yılında Python ile yazdığı <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank">Messages API</a>, 2026 sonbaharına kadar yaklaşık 1.800 kat trafik artışıyla ciddi bir CPU ve gecikme darboğazına girdi. Ekip önce yalnızca model çıktısını ayrıştıran kısmı Rust'a taşıyarak parçalı bir geçiş denedi. Ancak bu yöntem CPU kullanımını sadece %8–10 azaltırken, her token'ın Python ile Rust sınırını üç kez geçmesi mimari karmaşıklığı artırdığı için tam geçişe karar verildi. Mayıs 2026 itibarıyla şirkette merge edilen kodun %80'inden fazlasını yazan Claude, yeni Rust API'nin çekirdeğini yaklaşık bir haftada oluşturdu.
+      </p>
+      <p>
+        Asıl zorluk kodu yazmak değil, yeni sistemin canlı Python API ile birebir aynı çalıştığını kanıtlamaktı. Mevcut 700 integration testi Python implementasyonuna bağlıydı ve Claude hem kodu hem testleri taşıdığında ekip <strong>100'den fazla zayıflatılmış assertion</strong> tespit etti. Nisan ayında testlerin <strong>%98'i geçmesine rağmen</strong> canlı trafikte girdilerin yalnızca <strong>%25'i</strong> eşleşiyordu. Üstelik sadece 20 adet açık/kapalı (boolean) özellik bile 1 milyondan fazla kombinasyon demekti ve bunları klasik testlerle kapsamak mümkün değildi.
+      </p>
+
+      <!-- ŞEKİL 02: DOĞRU NEDİR? 3 FARKLI DOĞRULAMA SEVİYESİ (KOMPAKT) -->
+      <figure class="fig">
+        <div class="frame">
+          <svg class="svg" viewBox="0 0 860 250" role="img" aria-label="Doğrulama türleri: Kural (Lean), Örnekler (Test) ve Mevcut Sistem (Python API)">
+            <rect x="740" y="16" width="110" height="218" rx="10" fill="var(--ink)"/>
+            <text x="795" y="130" text-anchor="middle" class="t-13 t-b t-white">AI Ajanı</text>
+
+            <!-- ROW 1 -->
+            <text x="10" y="42" class="t-13 t-b">1. Bir kural</text>
+            <text x="10" y="59" class="mono t-11 t-muted">Lean, ispat</text>
+            <rect x="180" y="24" width="350" height="28" rx="5" fill="var(--line-2)" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="180" y="69" class="t-115"><tspan class="t-b">Hepsi yazılı.</tspan> Kontrolcü hazır.</text>
+            <line x1="544" y1="38" x2="724" y2="38" stroke="var(--ink)" stroke-width="1.4"/>
+            <polygon points="724,34 732,38 724,42" fill="var(--ink)"/>
+            <text x="636" y="30" text-anchor="middle" class="mono t-105 t-muted">Hatalı adım</text>
+
+            <line x1="10" y1="86" x2="724" y2="86" stroke="var(--line)" stroke-width="1"/>
+
+            <!-- ROW 2 -->
+            <text x="10" y="120" class="t-13 t-b">2. Örnekler</text>
+            <text x="10" y="137" class="mono t-11 t-muted">Test suite</text>
+            <g transform="translate(180,102)">
+              <rect x="0"   y="0" width="26" height="28" rx="4" fill="var(--line-2)" stroke="var(--ink)" stroke-width="1.1"/>
+              <rect x="32"  y="0" width="26" height="28" rx="4" fill="var(--line-2)" stroke="var(--ink)" stroke-width="1.1"/>
+              <rect x="64"  y="0" width="26" height="28" rx="4" fill="var(--line-2)" stroke="var(--ink)" stroke-width="1.1"/>
+              <rect x="96"  y="0" width="26" height="28" rx="4" fill="none" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="128" y="0" width="26" height="28" rx="4" fill="var(--line-2)" stroke="var(--ink)" stroke-width="1.1"/>
+              <rect x="160" y="0" width="26" height="28" rx="4" fill="var(--line-2)" stroke="var(--ink)" stroke-width="1.1"/>
+              <rect x="192" y="0" width="26" height="28" rx="4" fill="none" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="224" y="0" width="26" height="28" rx="4" fill="var(--line-2)" stroke="var(--ink)" stroke-width="1.1"/>
+              <rect x="256" y="0" width="26" height="28" rx="4" fill="none" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="288" y="0" width="26" height="28" rx="4" fill="var(--line-2)" stroke="var(--ink)" stroke-width="1.1"/>
+              <rect x="320" y="0" width="26" height="28" rx="4" fill="none" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="3 3"/>
+            </g>
+            <text x="180" y="147" class="t-115"><tspan class="t-b">Bir kısmı yazılı.</tspan> Eksikleri sen eklersin.</text>
+            <line x1="544" y1="116" x2="724" y2="116" stroke="var(--ink)" stroke-width="1.4"/>
+            <polygon points="724,112 732,116 724,120" fill="var(--ink)"/>
+            <text x="636" y="108" text-anchor="middle" class="mono t-105 t-muted">Kalan test</text>
+
+            <line x1="10" y1="164" x2="724" y2="164" stroke="var(--line)" stroke-width="1"/>
+
+            <!-- ROW 3 -->
+            <text x="10" y="198" class="t-13 t-b t-red">3. Mevcut sistem</text>
+            <text x="10" y="215" class="mono t-11 t-muted">Python API</text>
+            <g transform="translate(180,180)">
+              <rect x="0"   y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="32"  y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="64"  y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="96"  y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="128" y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="160" y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="192" y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="224" y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="256" y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="288" y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <rect x="320" y="0" width="26" height="28" rx="4" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.1" stroke-dasharray="3 3"/>
+            </g>
+            <text x="180" y="225" class="t-115"><tspan class="t-b">Yazılı cevap yok.</tspan> Kontrolcüyü kendin kurarsın.</text>
+            <line x1="544" y1="194" x2="724" y2="194" stroke="var(--red)" stroke-width="1.5"/>
+            <polygon points="724,190 732,194 724,198" fill="var(--red)"/>
+            <text x="636" y="186" text-anchor="middle" class="mono t-105 t-red">Python vs Rust farkı</text>
+          </svg>
+        </div>
+        <figcaption><span class="fno">Şekil 02</span>Doğrulama türleri: Kural hazırsa (Lean) kontrol kolaydır, canlı sistemde ise doğrulayıcıyı kendin kurarsın.</figcaption>
+      </figure>
+
+      <h3 id="shadow-oracle"><span class="h-no">2.2</span>Shadow Oracle ve Reward Hacking</h3>
+      <p>
+        Ekip canlı Python API'nin kendisini bir doğrulayıcıya (oracle) dönüştürdü. Modeller non-deterministic olduğu için modeli tek sefer çağırıp token çıktısını Rust'a replay ettiler. Müşteri gizliliği gereği prompt metinlerini okuyamadıkları için sadece hatanın hangi adımda ve kaçıncı byte'ta oluştuğunu gösteren bir parmak izi (fingerprint) logladılar. Ajanlar müşteri verisini hiç görmeden bu parmak izine bakıp lokal sandbox'ta kendi sentetik testlerini yazarak farkları düzeltti. Sonuç olarak servis hiç kapanmadan Rust'a taşındı; istek başına CPU kullanımı yaklaşık <strong>%70</strong>, medyan ilk token süresi (TTFT) ise <strong>%20</strong> düştü. (<a href="https://x.com/AnthropicAI/status/2125627317263466739" target="_blank">Resmi duyuru twiti ↗</a>)
+      </p>
+    </section>
+
+    <!-- 03 -->
+    <section class="sec" id="formal-ver" aria-labelledby="h-03">
+      <header class="sec-head"><span class="sec-no">03</span><h2 id="h-03">AlphaProof Code</h2></header>
+
+      <h3 id="signal-lean"><span class="h-no">3.1</span>Signal protokolünün matematiksel doğrulaması</h3>
+      <p>
+        Anthropic'in elinde karşılaştırma yapabileceği canlı bir Python servisi vardı. Ancak milyarlarca özel mesajı koruyan kriptografik bir protokolde canlı trafikte deneyerek hata bulma lüksün yoktur. Google DeepMind bu noktada <a href="https://deepmind.google/blog/introducing-alphaproof-code/" target="_blank">AlphaProof Code</a> adını verdiği çoklu ajan sistemini geliştirdi ve Signal protokolünün yalnızca tasarımını değil, doğrudan cihazlarda çalışan derlenmiş kodunu matematiksel olarak doğruladı.
+      </p>
+      <p>
+        İnsan uzmanlar güvenlik hedeflerini belirleyip matematiksel spesifikasyonları gözden geçirdi; Gemini Carbon destekli ajanlar ise altı milyon satırı aşan Lean teorem ispatı üretti. Lean bu ispatların tamamını makine düzeyinde otomatik kontrol ettiği için insan uzmanların tüm kod tabanının yalnızca yaklaşık <strong>%1'ini</strong> incelemesi yeterli oldu. Normalde uzman ekiplerin yıllarını alan bu doğrulama <strong>dört haftada</strong> tamamlandı ve koda geri eklenen iki gerçek eski güvenlik açığının ikisi de yakalandı. (<a href="https://x.com/sundarpichai/status/2120207062655549933" target="_blank">Sundar Pichai'nin paylaşımı ↗</a>)
+      </p>
+
+      <figure class="fig">
+        <div class="frame">
+          <svg class="svg" viewBox="0 0 880 300" role="img" aria-label="AlphaProof Code 3 aşamalı doğrulama akışı: Spesifikasyon, Kod ve İspat">
+            <!-- BOX 1: SPECIFICATION -->
+            <rect x="8" y="10" width="370" height="156" rx="10" fill="var(--paper-2)" stroke="var(--line-2)"/>
+            <text x="24" y="34" class="mono t-115 t-b">1 · Spesifikasyon</text>
+
+            <rect x="24" y="56" width="84" height="40" rx="7" fill="var(--surface)" stroke="var(--line-2)"/>
+            <text x="66" y="80" text-anchor="middle" class="t-115 t-b">Makaleler</text>
+
+            <line x1="108" y1="76" x2="132" y2="76" stroke="var(--ink)" stroke-width="1.3"/>
+            <polygon points="132,72 139,76 132,80" fill="var(--ink)"/>
+
+            <rect x="141" y="56" width="94" height="40" rx="7" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <text x="188" y="80" text-anchor="middle" class="t-115 t-b">Spec Ajanı</text>
+
+            <line x1="235" y1="76" x2="259" y2="76" stroke="var(--ink)" stroke-width="1.3"/>
+            <polygon points="259,72 266,76 259,80" fill="var(--ink)"/>
+
+            <rect x="268" y="56" width="94" height="40" rx="7" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.5"/>
+            <text x="315" y="80" text-anchor="middle" class="t-115 t-b t-red">Lean Spec</text>
+
+            <text x="188" y="142" text-anchor="middle" class="mono t-11 t-b">İnsan</text>
+            <path d="M 218,138 L 315,138 L 315,104" fill="none" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <polygon points="311,106 315,98 319,106" fill="var(--ok)"/>
+            <text x="268" y="132" text-anchor="middle" class="mono t-10" fill="var(--ok)">Onaylar</text>
+
+            <!-- BOX 2: CODE -->
+            <rect x="8" y="182" width="370" height="104" rx="10" fill="var(--paper-2)" stroke="var(--line-2)"/>
+            <text x="24" y="206" class="mono t-115 t-b">2 · Kod</text>
+
+            <rect x="24" y="224" width="110" height="42" rx="7" fill="var(--surface)" stroke="var(--line-2)"/>
+            <text x="79" y="249" text-anchor="middle" class="t-115 t-b">Signal Rust</text>
+
+            <line x1="134" y1="245" x2="158" y2="245" stroke="var(--ink)" stroke-width="1.3"/>
+            <polygon points="158,241 165,245 158,249" fill="var(--ink)"/>
+
+            <rect x="167" y="224" width="195" height="42" rx="7" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.5"/>
+            <text x="264" y="249" text-anchor="middle" class="t-115 t-b t-red">Makine Kodu → Lean</text>
+
+            <!-- BOX 3: PROOF -->
+            <rect x="400" y="10" width="472" height="276" rx="10" fill="var(--paper-2)" stroke="var(--line-2)"/>
+            <text x="418" y="34" class="mono t-115 t-b">3 · İspat</text>
+
+            <path d="M 362,76 L 484,76 L 484,110" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+            <polygon points="480,110 484,118 488,110" fill="var(--ink)"/>
+            <path d="M 362,245 L 484,245 L 484,196" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+            <polygon points="480,196 484,188 488,196" fill="var(--ink)"/>
+
+            <rect x="426" y="120" width="116" height="66" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <text x="484" y="158" text-anchor="middle" class="t-13 t-b">İspat Ajanları</text>
+
+            <line x1="542" y1="144" x2="600" y2="144" stroke="var(--ink)" stroke-width="1.4"/>
+            <polygon points="600,140 608,144 600,148" fill="var(--ink)"/>
+            <text x="574" y="136" text-anchor="middle" class="mono t-10">İspat</text>
+
+            <line x1="608" y1="166" x2="550" y2="166" stroke="var(--red)" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <polygon points="550,162 542,166 550,170" fill="var(--red)"/>
+            <text x="574" y="182" text-anchor="middle" class="mono t-10 t-red">Red</text>
+
+            <rect x="610" y="120" width="110" height="66" rx="8" fill="var(--red-wash)" stroke="var(--red)" stroke-width="1.6"/>
+            <text x="665" y="150" text-anchor="middle" class="t-13 t-b t-red">Lean</text>
+            <text x="665" y="168" text-anchor="middle" class="mono t-10 t-red">Gatekeeper</text>
+
+            <line x1="720" y1="153" x2="752" y2="153" stroke="var(--ok)" stroke-width="1.5"/>
+            <polygon points="752,149 760,153 752,157" fill="var(--ok)"/>
+
+            <rect x="762" y="120" width="96" height="66" rx="8" fill="var(--ink)"/>
+            <text x="810" y="158" text-anchor="middle" class="t-12 t-b t-white">Teoremler</text>
+          </svg>
+        </div>
+        <figcaption><span class="fno">Şekil 03</span>AlphaProof Code akışı: İnsan spesifikasyonu onaylar, ajanlar ispat üretir, Lean kontrol eder.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 04 -->
+    <section class="sec" id="aws-vs-llm" aria-labelledby="h-04">
+      <header class="sec-head"><span class="sec-no">04</span><h2 id="h-04">Deterministik vs AI</h2></header>
+
+      <h3 id="mimari-fark"><span class="h-no">4.1</span>Deterministik Cloud ve Olasılıksal Ajanlar</h3>
+      <p>
+        Eskiden AWS tarafında danışmanlık yaparken müşteriler "S3 mü kullanalım yoksa Data Warehouse mı?" diye sorduğunda cevaplar deterministikti. Dosya tiplerini, maliyeti ve sorgu yapısını bir iki günde çıkarıp ikna ederdin; asıl zaman ise ETL ve veri hattını geliştirmeye giderdi. Bugün LLM tabanlı bir müşteri destek chatbot'u veya ajan kurmak 30 saniye sürüyor ama sistem olasılık üzerine çalıştığı için her senaryoda doğru, hızlı ve güvenli davrandığını ispatlamak haftalar alıyor.
+      </p>
+
+      <figure class="fig fig-wide">
+        <div class="frame">
+          <svg class="svg w-760" viewBox="0 0 920 330" role="img" aria-label="Klasik AWS Veri Mimarisi ve LLM Müşteri Destek Ajanı Karşılaştırması">
+            <rect x="0" y="0" width="920" height="156" rx="10" fill="var(--paper-2)" stroke="var(--line)"/>
+            <text x="22" y="28" class="mono t-12 t-b">1. KLASİK AWS MİMARİSİ · DETERMİNİSTİK (AYNI GİRDİ = HER ZAMAN AYNI ÇIKTI)</text>
+
+            <rect x="22" y="50" width="150" height="58" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="97" y="76" text-anchor="middle" class="t-13 t-b">Uygulama / Log</text>
+            <text x="97" y="95" text-anchor="middle" class="mono t-11 t-muted">JSON / CSV</text>
+
+            <line x1="172" y1="79" x2="210" y2="79" stroke="var(--ink)" stroke-width="1.6"/>
+            <polygon points="210,74 220,79 210,84" fill="var(--ink)"/>
+
+            <rect x="222" y="50" width="150" height="58" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="297" y="76" text-anchor="middle" class="t-13 t-b">Amazon S3</text>
+            <text x="297" y="95" text-anchor="middle" class="mono t-11 t-muted">Ucuz Ham Depo</text>
+
+            <line x1="372" y1="79" x2="410" y2="79" stroke="var(--ink)" stroke-width="1.6"/>
+            <polygon points="410,74 420,79 410,84" fill="var(--ink)"/>
+
+            <rect x="422" y="50" width="150" height="58" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="497" y="76" text-anchor="middle" class="t-13 t-b">AWS Glue / ETL</text>
+            <text x="497" y="95" text-anchor="middle" class="mono t-11 t-muted">Net SQL Kuralı</text>
+
+            <line x1="572" y1="79" x2="610" y2="79" stroke="var(--ink)" stroke-width="1.6"/>
+            <polygon points="610,74 620,79 610,84" fill="var(--ink)"/>
+
+            <rect x="622" y="50" width="150" height="58" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="697" y="76" text-anchor="middle" class="t-13 t-b">Redshift / DW</text>
+            <text x="697" y="95" text-anchor="middle" class="mono t-11 t-muted">Analitik Tablo</text>
+
+            <line x1="772" y1="79" x2="800" y2="79" stroke="var(--ink)" stroke-width="1.6"/>
+            <polygon points="800,74 810,79 800,84" fill="var(--ink)"/>
+
+            <rect x="812" y="50" width="88" height="58" rx="8" fill="var(--ink)"/>
+            <text x="856" y="84" text-anchor="middle" class="t-13 t-b t-white">Rapor</text>
+
+            <text x="22" y="136" class="t-13 t-ink2">Karar ve ispat 1–2 gün sürer; asıl efor ETL ve altyapıyı geliştirmeye gider.</text>
+
+            <rect x="0" y="174" width="920" height="156" rx="10" fill="var(--red-wash)" fill-opacity="0.45" stroke="var(--red)" stroke-width="1.5"/>
+            <text x="22" y="202" class="mono t-12 t-red t-b">2. LLM MÜŞTERİ DESTEK AJANI · PROBABİLİSTİK (AYNI SORU = FARKLI KARAR / TOOL ÇAĞRISI)</text>
+
+            <rect x="22" y="224" width="160" height="58" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="102" y="250" text-anchor="middle" class="t-13 t-b">Kullanıcı Sorusu</text>
+            <text x="102" y="269" text-anchor="middle" class="mono t-11 t-muted">"Siparişimi iptal et"</text>
+
+            <line x1="182" y1="253" x2="220" y2="253" stroke="var(--ink)" stroke-width="1.6"/>
+            <polygon points="220,248 230,253 220,258" fill="var(--ink)"/>
+
+            <rect x="232" y="224" width="175" height="58" rx="8" fill="var(--surface)" stroke="var(--red)" stroke-width="1.8"/>
+            <text x="319" y="250" text-anchor="middle" class="t-13 t-b t-red">LLM + Prompt</text>
+            <text x="319" y="269" text-anchor="middle" class="mono t-11 t-muted">Olasılıksal Karar</text>
+
+            <line x1="407" y1="253" x2="445" y2="253" stroke="var(--red)" stroke-width="1.6"/>
+            <polygon points="445,248 455,253 445,258" fill="var(--red)"/>
+
+            <rect x="457" y="224" width="210" height="58" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="562" y="250" text-anchor="middle" class="t-13 t-b">Tool Çağrıları (API/DB)</text>
+            <text x="562" y="269" text-anchor="middle" class="mono t-11 t-muted">Sipariş Bul · İade Başlat</text>
+
+            <line x1="667" y1="253" x2="705" y2="253" stroke="var(--ink)" stroke-width="1.6"/>
+            <polygon points="705,248 715,253 705,258" fill="var(--ink)"/>
+
+            <rect x="717" y="224" width="183" height="58" rx="8" fill="var(--ink)"/>
+            <text x="808" y="250" text-anchor="middle" class="t-13 t-b t-white">Yanıt / Aksiyon</text>
+            <text x="808" y="269" text-anchor="middle" class="mono t-11 t-red">Hata vermeden yanılabilir</text>
+
+            <text x="22" y="310" class="t-13 t-ink2">Ajanı kurmak 30 saniye sürer; asıl zaman her senaryoda doğru çalıştığını doğrulamaya gider.</text>
+          </svg>
+        </div>
+        <figcaption><span class="fno">Şekil 04</span>Klasik AWS veri hattında kurallar deterministiktir; LLM tabanlı ajanda ise hata fırlatmadan yanlış tool çağrılabilir veya yanlış cevap verilebilir.</figcaption>
+      </figure>
+
+      <div class="traits">
+        <div class="trait">
+          <h4>Evals ve Golden Set</h4>
+          <p>Çıktılar her seferinde aynı gelmediği için klasik <code>assert</code> testleri yetmez. Gerçek kullanıcı senaryolarını kapsayan bir veri setiyle düzenli ölçüm gerekir.</p>
+        </div>
+        <div class="trait">
+          <h4>Gecikme ve Maliyet Kontrolü</h4>
+          <p>Demo ortamında iki saniyede dönen bir ajan, canlıda birkaç tool çağrısı ve tekrar denemeye girince hem çok yavaşlar hem de token maliyetini patlatır.</p>
+        </div>
+        <div class="trait">
+          <h4>Güvenlik ve Sınırlar</h4>
+          <p>Ajanın yetkisi olmayan bir API'yi çağırmaması, yanlış müşterinin verisini sızdırmaması ve uydurma bilgi vermemesi için açık sınırlar çizmek gerekir.</p>
+        </div>
+        <div class="trait">
+          <h4>İhtiyaçları Netleştirmek</h4>
+          <p>Test ve eval yazmaya oturduğunda aslında ürünün tam olarak ne yapması gerektiğini ve uç durumlarda nasıl davranacağını ilk kez gerçekten netleştirirsin.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="sec" id="outer-loops" aria-labelledby="h-05">
+      <header class="sec-head"><span class="sec-no">05</span><h2 id="h-05">Outer Loops</h2></header>
+
+      <h3 id="dis-dongu"><span class="h-no">5.1</span>Mühendisin değişen rolü</h3>
+      <p>
+        Anthropic yazısının sonunda mühendislik ekibinin yaşadığı dönüşümü tek bir cümleyle özetliyor: <strong>"Move toward outer loops."</strong> Yani sistemin içindeki tekil işleri elle yapmak yerine, o işlerin doğru yapılmasını sağlayan dış çerçeveyi kurmak.
+      </p>
+
+      <figure class="fig fig-wide">
+        <div class="frame">
+          <svg class="svg w-760" viewBox="0 0 920 330" role="img" aria-label="İç Döngü, İnceleme Kapısı ve Dış Döngü">
+            <rect x="10" y="10" width="900" height="310" rx="16" fill="var(--paper-2)" stroke="var(--red)" stroke-width="2"/>
+            <text x="34" y="42" class="mono t-12 t-red t-b">DIŞ DÖNGÜ (OUTER LOOP)</text>
+            <text x="34" y="68" class="t-14">Mühendis artık tek tek kod düzeltmek yerine ajanların uyacağı kuralları ve doğrulama sistemini tasarlar.</text>
+
+            <rect x="44" y="96" width="832" height="196" rx="14" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="68" y="128" class="mono t-12 t-b">İNCELEME KAPISI (PR REVIEW)</text>
+            <text x="68" y="152" class="t-14 t-ink2">Ajanın açtığı değişikliklere bakılır; test geçse bile hileli veya eksik çözümler burada durdurulur.</text>
+
+            <rect x="80" y="180" width="760" height="86" rx="12" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="1.5"/>
+            <text x="460" y="214" text-anchor="middle" class="mono t-12 t-b t-muted">İÇ DÖNGÜ (INNER LOOP)</text>
+            <text x="460" y="242" text-anchor="middle" class="t-14 t-b">Kod yazmak ve lokal ortamda hata ayıklamak artık büyük ölçüde yapay zekanın işi.</text>
+          </svg>
+        </div>
+        <figcaption><span class="fno">Şekil 05</span>Mühendis başlangıçta iç döngüde ajanla birlikte hata kovalarken, sistem olgunlaştıkça dış döngüye geçip kuralları ve doğrulama mekanizmasını kurar.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 06 -->
+    <section class="sec" id="kaynaklar" aria-labelledby="h-06">
+      <header class="sec-head"><span class="sec-no">06</span><h2 id="h-06">Kaynaklar</h2></header>
+
+      <ol class="tl">
+        <li class="hot">
+          <span class="when">25 Kas 2026</span>
+          <div class="what"><b>Anthropic</b> Messages API'nin Python'dan Rust'a geçişi <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank">blog ↗</a> <a href="https://x.com/AnthropicAI/status/2125627317263466739" target="_blank">twit ↗</a></div>
+        </li>
+        <li class="hot">
+          <span class="when">20–23 Kas 2026</span>
+          <div class="what"><b>Riemann Hipotezi</b> 17 milyon satır Lean ispatının doğrulanması <a href="https://x.com/sundarpichai/status/2123869629164786137" target="_blank">Sundar Pichai ↗</a> <a href="https://x.com/leanprover/status/2124159121645801562" target="_blank">@leanprover ↗</a> <a href="https://x.com/__alpoge__/status/2124987173439209561" target="_blank">Levent Alpöge ↗</a></div>
+        </li>
+        <li>
+          <span class="when">10 Kas 2026</span>
+          <div class="what"><b>Google DeepMind</b> AlphaProof Code ile Signal kodunun doğrulanması <a href="https://deepmind.google/blog/introducing-alphaproof-code/" target="_blank">blog ↗</a> <a href="https://x.com/sundarpichai/status/2120207062655549933" target="_blank">Sundar Pichai ↗</a></div>
+        </li>
+        <li>
+          <span class="when">Temel Okuma</span>
+          <div class="what"><b>P vs NP</b> MIT News anlatımı ve Clay Math sayfası <a href="https://news.mit.edu/2009/explainer-pnp" target="_blank">MIT News ↗</a> <a href="https://www.claymath.org/millennium/p-vs-np/" target="_blank">Clay Math ↗</a></div>
+        </li>
+      </ol>
+    </section>
+
+  </main>
+</div>
+
+<footer class="foot"><span>Selman Ay</span><span>Make no mistake. · Kasım 2026</span></footer>
+<a class="fab" href="#icindekiler"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3h12M1 7h12M1 11h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>İçindekiler</a>
+
+<script>
+  const themeBtn = document.getElementById('themeBtn');
+  const iconSun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
+  const iconMoon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    themeBtn.innerHTML = t === 'dark' ? iconSun : iconMoon;
+    try { localStorage.setItem('theme', t); } catch (_) {}
+  }
+  const saved = (() => { try { return localStorage.getItem('theme'); } catch (_) { return null; } })();
+  applyTheme(saved === 'dark' ? 'dark' : 'light');
+  themeBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyTheme(isDark ? 'light' : 'dark');
+  });
+
+  const prog = document.getElementById('prog');
+  const railSecs = [...document.querySelectorAll('#railNav > .rail-sec')];
+  const topLinks = railSecs.map(s => s.querySelector(':scope > a.rl'));
+  const targets = topLinks.map(a => document.querySelector(a.getAttribute('href')));
+  function onScroll() {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.transform = `scaleX(${h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0})`;
+    let activeIdx = 0;
+    targets.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= 160) activeIdx = i; });
+    railSecs.forEach((sec, i) => {
+      sec.classList.toggle('is-open', i === activeIdx);
+      topLinks[i].classList.toggle('is-on', i === activeIdx);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const cities20 = [
+    { name: 'İstanbul', x: 118, y: 128, start: true },
+    { name: 'Ankara',   x: 232, y: 168 },
+    { name: 'İzmir',    x: 86,  y: 220 },
+    { name: 'Antalya',  x: 190, y: 282 },
+    { name: 'Trabzon',  x: 388, y: 126 },
+    { name: 'Bursa',    x: 128, y: 162 },
+    { name: 'Eskişehir',x: 176, y: 176 },
+    { name: 'Konya',    x: 234, y: 236 },
+    { name: 'Mersin',   x: 274, y: 274 },
+    { name: 'Adana',    x: 304, y: 266 },
+    { name: 'Kayseri',  x: 298, y: 204 },
+    { name: 'Samsun',   x: 304, y: 120 },
+    { name: 'Sivas',    x: 344, y: 176 },
+    { name: 'Gaziantep',x: 348, y: 264 },
+    { name: 'Malatya',  x: 368, y: 214 },
+    { name: 'Diyarbakır',x: 416, y: 232 },
+    { name: 'Erzurum',  x: 432, y: 158 },
+    { name: 'Van',      x: 484, y: 204 },
+    { name: 'Muğla',    x: 116, y: 264 },
+    { name: 'Çanakkale',x: 78,  y: 164 }
+  ];
+
+  function setCityMode(n) {
+    const list = cities20.slice(0, n);
+    const edgesG = document.getElementById('tspEdges');
+    const tourG = document.getElementById('tspTour');
+    const citiesG = document.getElementById('tspCities');
+    edgesG.innerHTML = ''; tourG.innerHTML = ''; citiesG.innerHTML = '';
+
+    const strokeOpacity = n === 20 ? 0.22 : 0.75;
+    const strokeW = n === 20 ? 0.9 : 1.4;
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', list[i].x); line.setAttribute('y1', list[i].y);
+        line.setAttribute('x2', list[j].x); line.setAttribute('y2', list[j].y);
+        line.setAttribute('stroke', n === 20 ? 'var(--red)' : 'var(--line-2)');
+        line.setAttribute('stroke-opacity', strokeOpacity);
+        line.setAttribute('stroke-width', strokeW);
+        if (n < 20) line.setAttribute('stroke-dasharray', '4 4');
+        edgesG.appendChild(line);
+      }
+    }
+
+    const tourOrder = n === 4 ? [0,1,3,2] : n === 5 ? [0,4,1,3,2] : [0,19,2,18,3,8,9,13,15,17,16,4,11,12,14,10,7,1,6,5];
+    const pts = tourOrder.map(i => `${list[i].x},${list[i].y}`).join(' ');
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    poly.setAttribute('points', pts);
+    poly.setAttribute('fill', n === 20 ? 'none' : 'var(--red-wash)');
+    poly.setAttribute('fill-opacity', '0.4');
+    poly.setAttribute('stroke', 'var(--red)');
+    poly.setAttribute('stroke-width', n === 20 ? '2.4' : '3');
+    poly.setAttribute('stroke-linejoin', 'round');
+    tourG.appendChild(poly);
+
+    list.forEach((c, idx) => {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', c.x); circle.setAttribute('cy', c.y);
+      circle.setAttribute('r', c.start ? 7.5 : (n === 20 ? 4.5 : 6.5));
+      circle.setAttribute('fill', c.start ? 'var(--red)' : 'var(--ink)');
+      citiesG.appendChild(circle);
+      if (c.start) {
+        const inner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        inner.setAttribute('cx', c.x); inner.setAttribute('cy', c.y); inner.setAttribute('r', 2.8);
+        inner.setAttribute('fill', '#fff');
+        citiesG.appendChild(inner);
+      }
+      if (n < 20 || idx < 6 || idx === 15 || idx === 17) {
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', c.x); txt.setAttribute('y', c.y - (c.start ? 12 : 10));
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', n === 20 ? '10.5' : '12.5');
+        txt.setAttribute('font-weight', c.start ? '700' : '600');
+        txt.textContent = c.name;
+        citiesG.appendChild(txt);
+      }
+    });
+
+    const meta = {
+      4:  { status: '4 şehir · 6 bağlantı · 3 benzersiz rota', footer: 'Formül: (4 − 1)! ÷ 2 = 3 benzersiz rota' },
+      5:  { status: '5 şehir · 10 bağlantı · 12 benzersiz rota', footer: 'Sadece 1 şehir eklendi (Trabzon) → rota 4 katına çıktı (12)' },
+      20: { status: '20 şehir · 190 bağlantı · ~60 Katrilyon rota', footer: '19! ÷ 2 = 60.822.550.204.416.000 benzersiz rota' }
+    }[n];
+    document.getElementById('mapHeader').textContent = `TÜRKİYE HARİTASI · ${n} ŞEHİR`;
+    document.getElementById('tspStatus').textContent = meta.status;
+    document.getElementById('mapFooter').textContent = meta.footer;
+
+    [4, 5, 20].forEach(k => {
+      const b = document.getElementById('btn' + k);
+      b.classList.toggle('is-on', k === n);
+      b.classList.toggle('is-red', k === n);
+    });
+  }
+  setCityMode(4);
+</script>
+</body>
+</html>
