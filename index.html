@@ -455,8 +455,11 @@ figcaption .fno{font:500 12.5px/1 var(--f-mono);color:var(--ink);margin-right:8p
 .rbtn:hover{border-color:var(--ink);color:var(--ink)}
 .rbtn.is-on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .rbtn.is-red.is-on{background:var(--red);color:#fff;border-color:var(--red)}
-.lang{background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:50%}
-.lang svg{width:15px;height:15px;display:block}
+.cover-actions{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
+.cover-actions .lang{margin-left:0}
+.theme-icon{background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--line-2);color:var(--muted);transition:color .15s,border-color .15s}
+.theme-icon:hover{color:var(--ink);border-color:var(--ink)}
+.theme-icon svg{width:15px;height:15px;display:block}
 :root[data-theme="dark"] .svg .t-white{fill:var(--paper)}
 .callout{border-left:3px solid var(--red);background:var(--red-wash);padding:18px 22px;border-radius:0 12px 12px 0;margin:24px 0 28px;max-width:70ch}
 .callout p{margin:0;color:var(--ink);font-size:16px;line-height:1.65}
@@ -481,7 +484,10 @@ figcaption .fno{font:500 12.5px/1 var(--f-mono);color:var(--ink);margin-right:8p
           <path fill="#FFFFFF" d="M11.43 14.29 18.85 10l-7.42-4.29v8.58Z"/>
         </svg>
         <p class="cover-name">Selman Ay</p>
-        <button class="lang" id="themeBtn" type="button" aria-label="Tema değiştir"></button>
+        <div class="cover-actions">
+          <a class="lang" href="en/" hreflang="en" lang="en">English</a>
+          <button class="theme-icon" id="themeBtn" type="button" aria-label="Tema değiştir"></button>
+        </div>
       </div>
       <h1><span class="fde" style="font-size:clamp(74px,13.5vw,196px);line-height:.88;letter-spacing:-.048em;">Make no<br>mistake<span style="color:var(--red)">.</span></span></h1>
     </div>
